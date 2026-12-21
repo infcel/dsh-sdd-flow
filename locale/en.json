@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "SDD Flow",
+    "description": "SDD Flow ships rules and templates with a read-only workbench for a project's active changes, specs, archive, and flow, plus SDD initialization for empty projects."
+  }
+}

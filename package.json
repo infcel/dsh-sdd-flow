@@ -1,0 +1,56 @@
+{
+  "name": "dsh-sdd-flow",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "SDD Flow — project rules, templates, and a read-only SDD workbench from a session view tab.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/infcel/dsh-sdd-flow.git"
+  },
+  "homepage": "https://github.com/infcel/dsh-sdd-flow#readme",
+  "bugs": {
+    "url": "https://github.com/infcel/dsh-sdd-flow/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./kit/*": "./kit/*"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "kit",
+    "skills",
+    "scripts"
+  ],
+  "scripts": {
+    "sync-kit": "node scripts/sync-kit.mjs",
+    "check": "node scripts/sync-kit.mjs --check && node --check index.js && node --check client.js"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-commands"
+      ]
+    }
+  }
+}
