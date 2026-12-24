@@ -28,7 +28,6 @@
     "icon.svg",
     "README.md",
     "kit",
-    "skills",
     "scripts"
   ],
   "scripts": {
@@ -49,7 +48,8 @@
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-conversation",
-        "@deepseek-ai/dsh-client-ui-commands"
+        "@deepseek-ai/dsh-client-ui-commands",
+        "@deepseek-ai/dsh-api-session-controller"
       ]
     }
   }

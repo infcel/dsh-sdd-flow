@@ -1,5 +1,9 @@
 # SDD Flow
 
+![SDD Flow 插件海报](docs/hero.png)
+
+[English](README.en.md)
+
 SDD Flow 是 SDD-Flow 的 DSH 插件：把规则、模板和一个只读工作台放进会话顶部。
 
 打开会话顶部的 **SDD**，可以查看当前项目工作目录下的进行中的变更、当前规格、归档和流程。
@@ -11,8 +15,33 @@ SDD Flow 是 SDD-Flow 的 DSH 插件：把规则、模板和一个只读工作�
 - **只读工作台**：概览、变更、规格、归档、流程五个视图；支持 Markdown 阅读和右侧本页目录。
 - **初始化 SDD**：在当前会话工作目录创建 `sdd/` 骨架和 `docs/sdd-flow-lite-v0.1.md`，并在 `AGENTS.md` 追加带标记的规则段。只补缺失文件，不覆盖已有内容。
 - **规则与模板入口**：空状态和「流程」视图里都能打开 kit。
-- **创建 change 的 skill**：`sdd-create-change`（模型与用户都可调用），先给出 2–3 个动词开头的 change-id 候选，选定后再建 proposal/spec 并停在 Gate 1。
-- **`/sdd-flow` 入口**：输入框的指令菜单里显示 SDD 图标和本地化说明；执行后打开 SDD 工作台，工作目录尚未接入 SDD 时先发起初始化预览（确认前不写文件）。
+- **统一的 `/sdd-change <需求描述>` 入口**：Host 指令，输入 `/sdd-change` 后会提示补充需求，例如 `/sdd-change 给规格清单增加 CSV 导出`。需求为空时会提示补充、不发送任何消息。已有 `sdd/` 时，Host 立即在当前会话发送创建 change 的 SDD-Flow 引导消息，并把需求写在 `我的需求：…` 里（助手先给 2–3 个动词开头的 change-id 候选，选定后写 proposal/spec 并停在 Gate 1）；工作目录尚未接入 SDD 时，先打开 SDD 空态的初始化预览，确认写入成功并刷新为已接入后，再通过当前会话发送同一条带需求的引导消息。取消、阻断或失败都不会发送引导。
+
+## 界面示例
+
+### 变更详情
+
+![变更详情](docs/feature-change.png)
+
+在一个 change 里切换提案、spec、design 与 tasks，右侧目录直达本页章节。
+
+### 规格阅读
+
+![规格阅读](docs/feature-spec.png)
+
+长期规格与验收条目，右侧目录随阅读定位。
+
+### 初始化预览
+
+![初始化预览](docs/feature-init.png)
+
+还没接入 SDD 的项目，先看清将创建与跳过的文件，确认后才写入。
+
+### 流程与 SDD Kit
+
+![流程与 SDD Kit](docs/feature-flow.png)
+
+一页流程、两个 Gate 与随包规则模板，在工作台里直接打开。
 
 ## 安装与升级
 
@@ -32,10 +61,9 @@ SDD Flow 是 SDD-Flow 的 DSH 插件：把规则、模板和一个只读工作�
 
 ## 目录
 
-- `client.js` — `conversation.view` 客户端产物（React 由运行时提供）；包含工作台界面、初始化交互和 `/sdd-flow` 客户端指令
-- `index.js` — Host 侧：`/api/sdd-flow/init` 初始化接口（会话鉴权、令牌校验、写盘）与 `sdd-create-change` skill 注册；不注册同名的 Host 指令
+- `client.js` — `conversation.view` 客户端产物（React 由运行时提供）；包含工作台界面、初始化交互、`/sdd-change` 执行事件监听和初始化后继续发送
+- `index.js` — Host 侧：注册 `/sdd-change` 指令（校验需求、投递引导、暂存未接入项目的需求）与 `/api/sdd-flow/init` 初始化接口（会话鉴权、令牌校验、写盘、`take-change` 取走需求）；不注册 skill
 - `kit/` — 随包分发的规则、模板和设计文档
-- `skills/sdd-create-change/SKILL.md` — 创建 change 的 skill 指令；插件加载时通过 Host 的 `skills` 服务注册
 - `scripts/sync-kit.mjs` — 把 kit 同步进 `client.js`，`--check` 校验一致
 - `locale/*.json` — 插件列表和说明文案
 - `style.css` — 工作台样式源文件（`client.js` 内嵌同一份样式）

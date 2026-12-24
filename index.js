@@ -1,13 +1,11 @@
 import { randomUUID } from 'node:crypto'
-import { constants as fsConstants, readFileSync } from 'node:fs'
+import { constants as fsConstants } from 'node:fs'
 import { access, mkdir, stat } from 'node:fs/promises'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const PLUGIN_ROOT = dirname(fileURLToPath(import.meta.url))
-const CREATE_CHANGE_SKILL_PATH = join(PLUGIN_ROOT, 'skills', 'sdd-create-change', 'SKILL.md')
-const CREATE_CHANGE_SKILL = readFileSync(CREATE_CHANGE_SKILL_PATH, 'utf8')
 const TOKEN_TTL_MS = 10 * 60 * 1000
 const KIT_BEGIN = '<!-- SDD-FLOW:BEGIN -->'
 const KIT_END = '<!-- SDD-FLOW:END -->'
@@ -28,8 +26,12 @@ const AGENTS_RULES = 'AGENTS.rules.md'
 export const INIT_ROUTE_PATH = '/api/sdd-flow/init'
 const MAX_INIT_BODY_BYTES = 16 * 1024
 
-export const inject = ['fs', 'workspaceFiles']
+export const inject = ['commands', 'fs', 'workspaceFiles']
 export const name = 'sdd-flow'
+
+const CHANGE_COMMAND_NAME = 'sdd-change'
+const CHANGE_GUIDANCE_TEXT = '请按 SDD-Flow 流程，在当前项目创建一个 SDD change。先读当前项目工作目录里的 sdd/README.md；信息不足先问我。先给我 2–3 个动词开头的小写 kebab-case change-id 候选；等我选定后，只写 proposal.md 与 spec.md，补全可验证的验收，然后停在 Gate 1 前，不要先写实现。'
+const CHANGE_DEDUPE_MS = 1200
 
 let kitCache = null
 
@@ -93,7 +95,7 @@ function parseInitBody(text) {
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'request body must be a JSON object' }
   if (body.v !== 1) return { error: 'unsupported request version' }
-  if (body.op !== 'preview' && body.op !== 'apply') return { error: 'op must be preview or apply' }
+  if (body.op !== 'preview' && body.op !== 'apply' && body.op !== 'take-change') return { error: 'op must be preview, apply, or take-change' }
   if (typeof body.sessionId !== 'string' || body.sessionId.length === 0 || body.sessionId.length > 512) {
     return { error: 'sessionId must be a non-empty string' }
   }
@@ -103,7 +105,7 @@ function parseInitBody(text) {
   return { body }
 }
 
-async function handleInitRequest(ctx, tokens, req, res, peer) {
+async function handleInitRequest(ctx, tokens, pendingChanges, req, res, peer) {
   if (peer?.principal?.kind !== 'owner') {
     sendJson(res, 403, { v: 1, ok: false, code: 'forbidden', message: 'owner access required' })
     return
@@ -137,6 +139,13 @@ async function handleInitRequest(ctx, tokens, req, res, peer) {
   }
 
   const body = parsed.body
+  if (body.op === 'take-change') {
+    const saved = pendingChanges.get(body.sessionId)
+    pendingChanges.delete(body.sessionId)
+    const requirement = saved && saved.expiresAt > Date.now() ? saved.requirement : null
+    sendJson(res, 200, { v: 1, op: 'change-requirement', ok: true, requirement })
+    return
+  }
   let result
   try {
     result = body.op === 'preview'
@@ -414,22 +423,84 @@ async function applyInit(ctx, tokens, sessionId, token, signal) {
   return jsonResult({ v: 1, op: 'init-apply', ok: counts.failed === 0, counts, entries: outcomes })
 }
 
+function changeGuidanceMessage(requirement) {
+  return CHANGE_GUIDANCE_TEXT + '\n\n我的需求：' + requirement
+}
+
+function deliverChangeGuidance(agent, requirement) {
+  // DSH agents expose followup on the Agent itself; `agent.inbox` only holds
+  // the pending lists and their append/remove primitives.
+  if (!agent || typeof agent.followup !== 'function') throw new Error('agent followup unavailable')
+  const message = Object.freeze({
+    id: randomUUID(),
+    role: 'user',
+    content: Object.freeze([Object.freeze({ type: 'text', text: changeGuidanceMessage(requirement) })]),
+    source: Object.freeze({ kind: 'user' }),
+  })
+  agent.followup(message)
+}
+
+async function handleChangeCommand(ctx, pendingChanges, recentDeliveries, invocation) {
+  const agent = invocation && invocation.agent
+  const requirement = String(invocation && invocation.rawInput !== undefined && invocation.rawInput !== null ? invocation.rawInput : '').trim()
+  if (requirement.length === 0) {
+    return { kind: 'error', text: '请补充需求描述后再执行，例如：/sdd-change 给规格清单增加 CSV 导出' }
+  }
+  const sessionId = agent && agent.id !== undefined && agent.id !== null ? String(agent.id) : ''
+  if (sessionId.length === 0) return { kind: 'error', text: '当前会话不可用，无法创建 change。' }
+
+  let scope
+  try {
+    scope = await ctx.workspaceFiles.scopeOf(sessionId, invocation.signal)
+  } catch (error) {
+    scope = undefined
+  }
+  if (!scope || typeof scope.workspaceRoot !== 'string' || scope.workspaceRoot.length === 0) {
+    return { kind: 'error', text: '当前会话没有可用的工作目录，无法创建 change。' }
+  }
+
+  let sddInfo
+  try {
+    sddInfo = await ctx.fs.lstat('sdd', { cwd: scope.workspaceRoot }, invocation.signal)
+  } catch (error) {
+    return { kind: 'error', text: '无法读取当前项目的 sdd/ 目录，请检查工作目录权限。' }
+  }
+
+  if (sddInfo === undefined) {
+    // Not initialized yet: the SDD workbench (client) takes this requirement and
+    // continues after the user confirms initialization preview.
+    pendingChanges.set(sessionId, { requirement, expiresAt: Date.now() + TOKEN_TTL_MS })
+    return { kind: 'success' }
+  }
+
+  const now = Date.now()
+  const previous = recentDeliveries.get(sessionId)
+  if (previous !== undefined && now - previous < CHANGE_DEDUPE_MS) return { kind: 'success' }
+  try {
+    deliverChangeGuidance(agent, requirement)
+  } catch (error) {
+    try {
+      ctx.logger?.warn?.(`sdd-flow: deliver change guidance failed: ${error instanceof Error ? error.message : String(error)}`)
+    } catch (logError) {
+      // logging must never change the command result
+    }
+    return { kind: 'error', text: '创建 change 的引导发送失败，请重试。' }
+  }
+  recentDeliveries.set(sessionId, now)
+  return { kind: 'success' }
+}
+
 export function apply(ctx) {
   const tokens = new Map()
+  const pendingChanges = new Map()
+  const recentDeliveries = new Map()
 
-  // Optional dependency: keep the workbench and init command working on hosts
-  // that do not mount a skills service, but register the change-creation skill
-  // whenever one is available.
-  ctx.inject(['skills'], (skillCtx) => {
-    skillCtx.effect(() => skillCtx.skills.register({
-      name: 'sdd-create-change',
-      description: 'Create an SDD change: propose 2–3 verb-led kebab-case change-id candidates first, then build proposal/spec and stop at Gate 1.',
-      whenToUse: '当用户要求新建或创建一个 SDD change、开一个 change、给 change 起名，或要从需求开始整理 proposal 与 spec 时使用。',
-      source: 'bundled',
-      content: CREATE_CHANGE_SKILL,
-      invocation: { modelInvocable: true, userInvocable: true },
-    }), 'sdd-flow: create-change skill')
-  })
+  ctx.effect(() => ctx.commands.register({
+    name: CHANGE_COMMAND_NAME,
+    description: '创建 SDD change：输入需求后按 SDD-Flow 引导；Gate 1 前只写提案与规格',
+    input: { hint: '需求描述，例如：给规格清单增加 CSV 导出' },
+    handler: (invocation) => handleChangeCommand(ctx, pendingChanges, recentDeliveries, invocation),
+  }), 'sdd-flow: sdd-change command')
 
   // Optional dependency: keep the workbench available on hosts without a
   // web server. The client command calls this route only inside the current
@@ -440,7 +511,7 @@ export function apply(ctx) {
       path: INIT_ROUTE_PATH,
       auth: 'required',
       handler: async (req, res, peer) => {
-        await handleInitRequest(ctx, tokens, req, res, peer)
+        await handleInitRequest(ctx, tokens, pendingChanges, req, res, peer)
       },
     }), 'sdd-flow: initialization route')
   })

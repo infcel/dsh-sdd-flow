@@ -82,7 +82,7 @@ code { font-family: var(--font-mono); font-size: 0.94em; }
 .project-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; flex-wrap: wrap; flex: none; margin-bottom: 28px; }
 .eyebrow { margin: 0 0 9px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; line-height: 1.4; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-strong); }
 .project-title-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-h1 { margin: 0; font-family: var(--font-display); font-size: clamp(21px, 2.1vw, 26.6px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 680; }
+h1 { margin: 0; font-family: var(--font-display); font-size: clamp(16.8px, 1.68vw, 21.28px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 680; }
 .version-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 66%, transparent); color: var(--ink-soft); font-size: 10.5px; font-weight: 550; }
 .project-path { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--muted); }
 .project-path .ico { margin-right: 3px; color: var(--faint); }
@@ -153,7 +153,7 @@ h1 { margin: 0; font-family: var(--font-display); font-size: clamp(21px, 2.1vw, 
 .btn-primary .ico { transition: transform 0.18s ease; }
 .btn-primary:hover .ico { transform: translateX(2px); }
 .spotlight-aside { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 26px 24px; border-left: 1px solid var(--line-soft); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 78%, transparent), color-mix(in srgb, var(--surface) 30%, transparent)); }
-.progress-kicker { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.progress-kicker { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); }
 .progress-number { display: flex; align-items: baseline; gap: 5px; margin-top: 8px; font-family: var(--font-display); font-size: 38px; line-height: 1; letter-spacing: -0.04em; font-weight: 650; color: var(--ink); }
 .progress-number span { font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--faint); }
 .progress-bars { display: flex; gap: 5px; margin-top: 15px; }
@@ -166,6 +166,8 @@ h1 { margin: 0; font-family: var(--font-display); font-size: clamp(21px, 2.1vw, 
 .collection-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .collection-head h3 { margin: 0; font-size: 14px; font-weight: 640; letter-spacing: -0.01em; color: var(--ink); }
 .collection-head span { font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
+.collection-head .collection-all { display: inline-flex; align-items: center; flex: none; gap: 4px; margin-top: 0; padding: 0; font-size: 10.5px; line-height: 1.6; white-space: nowrap; }
+.collection-head .collection-all .ico { color: currentColor; }
 .doc-list { display: flex; flex-direction: column; border-bottom: 1px solid var(--line-soft); }
 .doc-row { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px 2px; border-top: 1px solid var(--line-soft); text-align: left; transition: background 0.18s ease; }
 .doc-row:hover { background: color-mix(in srgb, var(--surface) 45%, transparent); }
