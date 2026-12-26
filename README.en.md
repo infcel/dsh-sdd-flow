@@ -11,11 +11,12 @@ When a project has no `sdd/` yet, initialize SDD from the empty state. Before an
 
 ## What's included
 
-- **SDD kit**: a one-page process, the full design document, 4 templates, and the `AGENTS.md` rules snippet, shipped with the plugin (its version matches the plugin version).
+- **SDD kit**: a one-page process, the full design document, 4 templates, the `AGENTS.md` rules snippet, and a read-only structure validation script, shipped with the plugin (its version matches the plugin version).
 - **Read-only workbench**: five views — Overview, Change, Spec, Archive, and Process; Markdown reading and a right-hand outline of the current page.
 - **Initialize SDD**: creates the `sdd/` skeleton and `docs/sdd-flow-lite-v0.1.md` in the current session's working directory, and appends a marked rules section to `AGENTS.md`. Only missing files are added; existing content is never overwritten.
 - **Rules and template entry points**: open the kit both from the empty state and from the Process view.
-- **One entry point, `/sdd-change <requirement>`**: a Host command. Entering `/sdd-change` prompts for a requirement, for example `/sdd-change add CSV export to the specs list`. An empty requirement shows a prompt and sends no message. When `sdd/` exists, the Host immediately sends the SDD-Flow change-creation guidance into the current conversation, with the requirement included in the guidance message (the assistant first offers 2–3 verb-led change-id candidates, then writes the proposal/spec and stops at Gate 1). When the working directory has not onboarded SDD yet, it first opens the SDD empty-state initialization preview; once the write succeeds and the project refreshes as onboarded, the same requirement-carrying guidance message is sent through the current conversation. Cancel, block, or failure never sends guidance.
+- **One entry point, `/sdd-change <requirement>`**: a Host command. Entering `/sdd-change` prompts for a requirement, for example `/sdd-change add CSV export to the specs list`. An empty requirement shows a prompt and sends no message. When `sdd/` exists, the Host immediately sends the SDD-Flow change-creation guidance into the current conversation, with the requirement included in the guidance message: in the first turn the assistant only restates the intent and lists the truly blocking questions (or says there are no blocking questions; if a multiple-choice question tool such as the DSH decision box is available, it uses it, otherwise it asks in text), then waits for the user's reply; only after that does it offer 2–3 verb-led change-id candidates, and once one is chosen it writes the proposal/spec (including the clarification record) and stops at Gate 1. When the working directory has not onboarded SDD yet, it first opens the SDD empty-state initialization preview; once the write succeeds and the project refreshes as onboarded, the same requirement-carrying guidance message is sent through the current conversation. Cancel, block, or failure never sends guidance.
+- **Structure validation**: the initialized `sdd/validate.mjs` is a read-only check (Node built-ins only, no dependencies). From the project root, run `node sdd/validate.mjs` to check every in-progress change, or `node sdd/validate.mjs <change-id>` for one. On failure it exits non-zero and lists each file and reason. **Passing means the structure is valid only; it is not Gate 1 or Gate 2 approval.**
 
 ## Interface examples
 
@@ -53,6 +54,7 @@ After installation, the DSH `conversation.view` slot gains an `SDD` entry (`id: 
 ## What initialization writes
 
 - `sdd/` skeleton: `README.md`, `templates/`, `changes/`, `specs/`, `archive/`
+- `sdd/validate.mjs`: read-only structure validation script
 - `sdd/templates/`: `proposal.md`, `spec.md`, `tasks.md`, `design.md`
 - `docs/sdd-flow-lite-v0.1.md`
 - `AGENTS.md`: appends only the rules section between `<!-- SDD-FLOW:BEGIN -->` and `<!-- SDD-FLOW:END -->`

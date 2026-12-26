@@ -1,5 +1,7 @@
 # <标题>
 
+> 做法：先问清「谁、遇到什么问题、想要什么」；有多个合理做法时，列选项、取舍和推荐（见设计文档 §2.10）。
+
 - 创建：<YYYY-MM-DD>
 - 分档：<S / M / L>（拿不准按 M）
 - 状态：draft | spec-confirmed | awaiting-acceptance | done

@@ -524,6 +524,12 @@ h1 { margin: 0; font-family: var(--font-display); font-size: clamp(16.8px, 1.68v
 .library-layout > .doc-toc { grid-area: toc; }
 .library-layout .library-reader .doc-card { margin-top: 0; }
 
+@media (min-width: 1121px) {
+  .library-layout > .index-panel { position: sticky; top: 0; z-index: 1; display: flex; flex-direction: column; max-height: var(--sdd-index-max, 100%); background: var(--surface); }
+  .library-layout > .index-panel > .index-head { flex: none; }
+  .library-layout > .index-panel > .index-list { flex: 1 1 auto; min-height: 0; margin: -5px; padding: 5px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+}
+
 @media (max-width: 1120px) {
   .shell { padding-left: 28px; padding-right: 28px; }
   .library-layout { grid-template-columns: minmax(0, 1fr) 162px; grid-template-areas: "index index" "stage toc"; row-gap: 17px; }

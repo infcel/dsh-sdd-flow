@@ -11,11 +11,12 @@ SDD Flow 是 SDD-Flow 的 DSH 插件：把规则、模板和一个只读工作�
 
 ## 包含什么
 
-- **SDD kit**：一页流程、完整设计文档、4 个模板和 `AGENTS.md` 规则片段，随插件包分发（版本与插件版本一致）。
+- **SDD kit**：一页流程、完整设计文档、4 个模板、`AGENTS.md` 规则片段和只读结构校验脚本，随插件包分发（版本与插件版本一致）。
 - **只读工作台**：概览、变更、规格、归档、流程五个视图；支持 Markdown 阅读和右侧本页目录。
 - **初始化 SDD**：在当前会话工作目录创建 `sdd/` 骨架和 `docs/sdd-flow-lite-v0.1.md`，并在 `AGENTS.md` 追加带标记的规则段。只补缺失文件，不覆盖已有内容。
 - **规则与模板入口**：空状态和「流程」视图里都能打开 kit。
-- **统一的 `/sdd-change <需求描述>` 入口**：Host 指令，输入 `/sdd-change` 后会提示补充需求，例如 `/sdd-change 给规格清单增加 CSV 导出`。需求为空时会提示补充、不发送任何消息。已有 `sdd/` 时，Host 立即在当前会话发送创建 change 的 SDD-Flow 引导消息，并把需求写在 `我的需求：…` 里（助手先给 2–3 个动词开头的 change-id 候选，选定后写 proposal/spec 并停在 Gate 1）；工作目录尚未接入 SDD 时，先打开 SDD 空态的初始化预览，确认写入成功并刷新为已接入后，再通过当前会话发送同一条带需求的引导消息。取消、阻断或失败都不会发送引导。
+- **统一的 `/sdd-change <需求描述>` 入口**：Host 指令，输入 `/sdd-change` 后会提示补充需求，例如 `/sdd-change 给规格清单增加 CSV 导出`。需求为空时会提示补充、不发送任何消息。已有 `sdd/` 时，Host 立即在当前会话发送创建 change 的 SDD-Flow 引导消息，并把需求写在 `我的需求：…` 里：助手第一回合只复述意图、列真正阻塞的问题（没有写「无阻塞问题」；有带选项的提问工具（DSH 的决策框）就用它，没有就用正文问），等用户回复后才给 2–3 个动词开头的 change-id 候选，选定后写 proposal/spec（含澄清记录）并停在 Gate 1；工作目录尚未接入 SDD 时，先打开 SDD 空态的初始化预览，确认写入成功并刷新为已接入后，再通过当前会话发送同一条带需求的引导消息。取消、阻断或失败都不会发送引导。
+- **结构校验**：初始化生成的 `sdd/validate.mjs` 是只读检查（只用 Node 内置模块，无依赖）。在项目根运行 `node sdd/validate.mjs` 检查所有进行中的 change，或 `node sdd/validate.mjs <change-id>` 只检查一个；失败时退出码非 0，并逐条给出文件与原因。**校验通过只是结构没问题，不等于 Gate 1 或 Gate 2 通过。**
 
 ## 界面示例
 
@@ -53,6 +54,7 @@ SDD Flow 是 SDD-Flow 的 DSH 插件：把规则、模板和一个只读工作�
 ## 初始化会写什么
 
 - `sdd/` 骨架：`README.md`、`templates/`、`changes/`、`specs/`、`archive/`
+- `sdd/validate.mjs`：只读结构校验脚本
 - `sdd/templates/`：`proposal.md`、`spec.md`、`tasks.md`、`design.md`
 - `docs/sdd-flow-lite-v0.1.md`
 - `AGENTS.md`：只追加 `<!-- SDD-FLOW:BEGIN -->` … `<!-- SDD-FLOW:END -->` 之间的规则段

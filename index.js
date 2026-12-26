@@ -14,7 +14,9 @@ const DIRECTORIES = ['sdd', 'sdd/templates', 'sdd/changes', 'sdd/specs', 'sdd/ar
 
 const KIT_FILES = [
   ['sdd/README.md', 'sdd/README.md'],
+  ['sdd/validate.mjs', 'sdd/validate.mjs'],
   ['docs/sdd-flow-lite-v0.1.md', 'docs/sdd-flow-lite-v0.1.md'],
+  ['docs/sdd-superpowers.md', 'docs/sdd-superpowers.md'],
   ['sdd/templates/proposal.md', 'sdd/templates/proposal.md'],
   ['sdd/templates/spec.md', 'sdd/templates/spec.md'],
   ['sdd/templates/tasks.md', 'sdd/templates/tasks.md'],
@@ -30,7 +32,7 @@ export const inject = ['commands', 'fs', 'workspaceFiles']
 export const name = 'sdd-flow'
 
 const CHANGE_COMMAND_NAME = 'sdd-change'
-const CHANGE_GUIDANCE_TEXT = '请按 SDD-Flow 流程，在当前项目创建一个 SDD change。先读当前项目工作目录里的 sdd/README.md；信息不足先问我。先给我 2–3 个动词开头的小写 kebab-case change-id 候选；等我选定后，只写 proposal.md 与 spec.md，补全可验证的验收，然后停在 Gate 1 前，不要先写实现。'
+const CHANGE_GUIDANCE_TEXT = '请按 SDD-Flow 流程，在当前项目创建一个 M/L 档 SDD change。先读当前项目工作目录里的 sdd/README.md。第一回合只做两件事：复述你对「谁、遇到什么问题、想要什么」的理解，并列出真正阻塞的问题（没有就写「无阻塞问题」）；如果有带选项的提问工具（DSH 里是决策框），就用它来问，没有就用正文问，然后停下等我的回复；不要在这一回合写任何 change 文件，也不要先列 change-id 候选。等我回复后，再按现行流程给 2–3 个动词开头的小写 kebab-case change-id 候选；选定后只写 proposal.md 与 spec.md（含澄清记录），补全可验证的验收，停在 Gate 1 前，不要先写实现。'
 const CHANGE_DEDUPE_MS = 1200
 
 let kitCache = null
