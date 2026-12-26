@@ -36,7 +36,7 @@
 ### 在 DSH 里安装（推荐）
 
 1. 打开 **插件 → 添加插件**。
-2. 填入本仓库地址 `https://github.com/infcel/dsh-sdd-flow`（也可以填克隆后的本地目录路径），确认安装。
+2. 填入 npm 包名 `dsh-sdd-flow`（也可以填本仓库地址 `https://github.com/infcel/dsh-sdd-flow`，或克隆后的本地目录路径），确认安装。
 3. 在插件列表确认 **SDD Flow** 已启用。
 
 之后打开任意会话，顶部会出现 **SDD** 入口。它注册在 DSH 的 `conversation.view` 槽位（`id: sdd`，`order: 11`）。
@@ -45,6 +45,10 @@
 
 ```bash
 # 桌面版 profile 名为 desktop；其他环境换成你的 profile
+# 从 npm 安装
+dsh plugin --profile desktop add dsh-sdd-flow
+
+# 或直接从 GitHub 安装
 dsh plugin --profile desktop add github:infcel/dsh-sdd-flow
 ```
 

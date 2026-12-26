@@ -36,7 +36,7 @@ It's for you if you want the agent to write down what to build, how you'll know 
 ### Install from DSH (recommended)
 
 1. Open **Plugins → Add plugin**.
-2. Enter the repository URL `https://github.com/infcel/dsh-sdd-flow` (or the path to a local clone), then confirm the install.
+2. Enter the npm package name `dsh-sdd-flow` (or the repository URL `https://github.com/infcel/dsh-sdd-flow`, or the path to a local clone), then confirm the install.
 3. Check that **SDD Flow** is enabled in the plugin list.
 
 Afterwards, open any conversation and **SDD** appears in the top bar. It is registered in DSH's `conversation.view` slot (`id: sdd`, `order: 11`).
@@ -45,6 +45,10 @@ Afterwards, open any conversation and **SDD** appears in the top bar. It is regi
 
 ```bash
 # The desktop profile is named "desktop"; use your own profile elsewhere
+# Install from npm
+dsh plugin --profile desktop add dsh-sdd-flow
+
+# Or install straight from GitHub
 dsh plugin --profile desktop add github:infcel/dsh-sdd-flow
 ```
 
