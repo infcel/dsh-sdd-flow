@@ -250,6 +250,11 @@ h1 { margin: 0; font-family: var(--font-display); font-size: clamp(16.8px, 1.68v
 .task-code { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.01em; color: var(--muted); margin-right: 3px; }
 .req-badge { display: inline-block; margin-right: 3px; padding: 1px 5px; border-radius: 5px; background: var(--surface-soft); color: var(--muted); font-family: var(--font-mono); font-size: 9px; vertical-align: 1px; }
 .task-verify { display: block; margin-top: 3px; font-size: 10px; line-height: 1.55; color: var(--faint); }
+.next-step { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 16px 0 0; font-size: 12.5px; line-height: 1.5; }
+.next-step-label { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-strong); font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; }
+.next-step-text { font-weight: 600; color: var(--ink); }
+.task-meta { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5; color: var(--muted); }
+.task-meta b { font-weight: 600; color: var(--ink-soft); }
 
 /* Library: specs and archive */
 .library { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }

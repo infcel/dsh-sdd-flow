@@ -1,6 +1,6 @@
 {
   "name": "dsh-sdd-flow",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "SDD Flow — project rules, templates, and a read-only SDD workbench from a session view tab.",
   "license": "MIT",

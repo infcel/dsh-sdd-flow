@@ -18,7 +18,7 @@ skill 名字以「对应阶段」的描述为主；上游以后改名，不影�
 
 ## Gate 1 是唯一的批准点
 
-- 用 brainstorming 或 writing-plans 时，**不再向用户要一次「设计 / 计划批准」**。用户确认 spec（写 `confirmed: <date>`）= 设计获批；中间默认一路做到 Gate 2，不打断。
+- 用 brainstorming 或 writing-plans 时，**不再向用户要一次「设计 / 计划批准」**。用户确认 spec（写 `confirmed: <date>`）= 设计获批；之后按 `tasks.md` 推进：每条 `T#` 标复杂度与预计执行时间、按两者分批，写完 `tasks.md` 给一条分批建议；执行前让用户选「按批次执行」还是「全量执行」——按批次：每批做完汇报并停下，等用户说「继续」再做下一批；全量：不按批停下，连续做完所有 `T#`（仍逐条验证）；最后送 Gate 2。这个选择不是新 Gate。
 - spec 还没写 `confirmed:` → 不进入 Build、不跑 TDD。
 - 用户没在 SDD 的 Gate 1 明确确认，skill 自带的「批准」字样不算确认。
 - Gate 2 仍要用户明确确认；verification 或 code review 给出「通过」只是证据。
