@@ -1,0 +1,2 @@
+# GitHub 语言统计：client.js 是手写源码（内嵌的 STYLE / KIT 串由 sync-kit 生成），计入 JavaScript。
+client.js -linguist-generated

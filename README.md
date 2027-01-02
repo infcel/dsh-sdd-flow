@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="#安装"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.3%2B-4f7cff" alt="DSH 0.3.0-rc.3+"></a>
+  <a href="#安装"><img src="https://img.shields.io/badge/DSH-0.4.0--rc.2%2B-4f7cff" alt="DSH 0.4.0-rc.2+"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-22a06b" alt="MIT License"></a>
   <a href="./package.json"><img src="https://img.shields.io/github/package-json/v/infcel/dsh-sdd-flow" alt="Version"></a>
 </p>
@@ -31,7 +31,7 @@
 
 ## 安装
 
-**要求**：DeepSeek Harness（DSH）`0.3.0-rc.3` 或兼容版本。插件是纯 JavaScript，无依赖、无需构建。
+**要求**：DeepSeek Harness（DSH）`0.4.0-rc.2` 或兼容版本。插件是纯 JavaScript，无依赖、无需构建。
 
 ### 在 DSH 里安装（推荐）
 

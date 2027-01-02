@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="#install"><img src="https://img.shields.io/badge/DSH-0.3.0--rc.3%2B-4f7cff" alt="DSH 0.3.0-rc.3+"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/DSH-0.4.0--rc.2%2B-4f7cff" alt="DSH 0.4.0-rc.2+"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-22a06b" alt="MIT License"></a>
   <a href="./package.json"><img src="https://img.shields.io/github/package-json/v/infcel/dsh-sdd-flow" alt="Version"></a>
 </p>
@@ -31,7 +31,7 @@ It's for you if you want the agent to write down what to build, how you'll know 
 
 ## Install
 
-**Requirement**: DeepSeek Harness (DSH) `0.3.0-rc.3` or a compatible version. The plugin is plain JavaScript — no dependencies, no build step.
+**Requirement**: DeepSeek Harness (DSH) `0.4.0-rc.2` or a compatible version. The plugin is plain JavaScript — no dependencies, no build step.
 
 ### Install from DSH (recommended)
 

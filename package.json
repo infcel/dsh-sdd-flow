@@ -1,8 +1,23 @@
 {
   "name": "dsh-sdd-flow",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "type": "module",
   "description": "SDD Flow — project rules, templates, and a read-only SDD workbench from a session view tab.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "cordis-plugin",
+    "sdd",
+    "spec-driven-development",
+    "spec-driven",
+    "workflow",
+    "planning",
+    "templates",
+    "gates",
+    "workbench"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -34,7 +49,7 @@
     "check": "node scripts/sync-kit.mjs --check && node --check index.js && node --check client.js"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.3"
+    "dsh": "^0.4.0-rc.2"
   },
   "dsh": {
     "bundle": {

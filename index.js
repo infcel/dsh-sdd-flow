@@ -309,12 +309,28 @@ function publicEntries(entries) {
   return entries.map(publicEntry)
 }
 
+// DSH 0.4 replaced WorkspaceFileScope.workspaceRoot with per-host `roots`.
+// The SDD host operations only touch the local workspace, so pick the local
+// root binding; DSH 0.3 scopes still expose `workspaceRoot`.
+function workspaceRootOf(scope) {
+  if (!scope) return ''
+  if (typeof scope.workspaceRoot === 'string' && scope.workspaceRoot.length > 0) return scope.workspaceRoot
+  const roots = Array.isArray(scope.roots) ? scope.roots : []
+  for (const binding of roots) {
+    if (!binding) continue
+    if (binding.host && binding.host.kind !== 'local') continue
+    if (typeof binding.rootDir === 'string' && binding.rootDir.length > 0) return binding.rootDir
+  }
+  return ''
+}
+
 async function preview(ctx, tokens, sessionId, signal) {
   const scope = await ctx.workspaceFiles.scopeOf(sessionId, signal)
-  if (!scope) {
+  const workspaceRoot = workspaceRootOf(scope)
+  if (workspaceRoot.length === 0) {
     return errorResult({ v: 1, op: 'init-preview', ok: false, code: 'no-workspace', message: 'no workspace for this session' })
   }
-  const writeProblem = await ensureWritableWorkspace(scope.workspaceRoot)
+  const writeProblem = await ensureWritableWorkspace(workspaceRoot)
   if (writeProblem) {
     return errorResult({
       v: 1, op: 'init-preview', ok: false, code: writeProblem,
@@ -324,14 +340,14 @@ async function preview(ctx, tokens, sessionId, signal) {
 
   let plan
   try {
-    plan = await buildPlan(ctx, scope.workspaceRoot, signal)
+    plan = await buildPlan(ctx, workspaceRoot, signal)
   } catch (error) {
     return errorResult({ v: 1, op: 'init-preview', ok: false, code: 'preview-failed', message: messageOf(error) })
   }
 
   const token = randomUUID()
   const expiresAt = Date.now() + TOKEN_TTL_MS
-  tokens.set(sessionId, { token, expiresAt, workspaceRoot: scope.workspaceRoot })
+  tokens.set(sessionId, { token, expiresAt, workspaceRoot })
 
   return jsonResult({
     v: 1,
@@ -339,7 +355,7 @@ async function preview(ctx, tokens, sessionId, signal) {
     ok: true,
     token,
     expiresAt: new Date(expiresAt).toISOString(),
-    workspaceRoot: scope.workspaceRoot,
+    workspaceRoot,
     kitVersion: (await loadManifestVersion()),
     counts: plan.counts,
     canApply: plan.counts.blocked === 0,
@@ -367,10 +383,11 @@ async function applyInit(ctx, tokens, sessionId, token, signal) {
   }
 
   const scope = await ctx.workspaceFiles.scopeOf(sessionId, signal)
-  if (!scope || scope.workspaceRoot !== saved.workspaceRoot) {
+  const workspaceRoot = workspaceRootOf(scope)
+  if (!scope || workspaceRoot.length === 0 || workspaceRoot !== saved.workspaceRoot) {
     return errorResult({ v: 1, op: 'init-apply', ok: false, code: 'workspace-changed', message: 'workspace changed after preview; run init preview again' })
   }
-  const writeProblem = await ensureWritableWorkspace(scope.workspaceRoot)
+  const writeProblem = await ensureWritableWorkspace(workspaceRoot)
   if (writeProblem) {
     return errorResult({
       v: 1, op: 'init-apply', ok: false, code: writeProblem,
@@ -380,7 +397,7 @@ async function applyInit(ctx, tokens, sessionId, token, signal) {
 
   let plan
   try {
-    plan = await buildPlan(ctx, scope.workspaceRoot, signal)
+    plan = await buildPlan(ctx, workspaceRoot, signal)
   } catch (error) {
     return errorResult({ v: 1, op: 'init-apply', ok: false, code: 'plan-failed', message: messageOf(error) })
   }
@@ -401,13 +418,13 @@ async function applyInit(ctx, tokens, sessionId, token, signal) {
     }
     try {
       if (entry.kind === 'dir') {
-        const target = await ctx.fs.resolve(entry.path, { cwd: scope.workspaceRoot, signal })
+        const target = await ctx.fs.resolve(entry.path, { cwd: workspaceRoot, signal })
         await mkdir(ctx.fs.processPath(target), { recursive: true })
         outcomes.push({ path: entry.path, kind: 'dir', outcome: 'created' })
         continue
       }
 
-      const target = await ctx.fs.resolve(entry.path, { cwd: scope.workspaceRoot, signal })
+      const target = await ctx.fs.resolve(entry.path, { cwd: workspaceRoot, signal })
       if (entry.action === 'create') {
         await ctx.fs.writeText(target, entry.content, { kind: 'createIfAbsent' }, signal)
         outcomes.push({ path: entry.path, kind: 'file', outcome: 'created' })
@@ -457,13 +474,14 @@ async function handleChangeCommand(ctx, pendingChanges, recentDeliveries, invoca
   } catch (error) {
     scope = undefined
   }
-  if (!scope || typeof scope.workspaceRoot !== 'string' || scope.workspaceRoot.length === 0) {
+  const workspaceRoot = workspaceRootOf(scope)
+  if (workspaceRoot.length === 0) {
     return { kind: 'error', text: '当前会话没有可用的工作目录，无法创建 change。' }
   }
 
   let sddInfo
   try {
-    sddInfo = await ctx.fs.lstat('sdd', { cwd: scope.workspaceRoot }, invocation.signal)
+    sddInfo = await ctx.fs.lstat('sdd', { cwd: workspaceRoot }, invocation.signal)
   } catch (error) {
     return { kind: 'error', text: '无法读取当前项目的 sdd/ 目录，请检查工作目录权限。' }
   }
